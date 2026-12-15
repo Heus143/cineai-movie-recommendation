@@ -3,6 +3,7 @@ const movieSelect = document.getElementById("movieSelect");
 const numberSelect = document.getElementById("numberSelect");
 
 let latestMovie = "";
+let previousResultsHTML = "";
 
 // =========================================
 // HTML SECURITY
@@ -169,9 +170,13 @@ async function apiRequest(url, options = {}) {
 function showLoading(message) {
     return `
         <div class="loading-spinner">
-            <div class="spinner-border" role="status"
+            <div class="spinner-border"
+                 role="status"
                  aria-label="Loading"></div>
-            <span class="ms-3">${escapeHTML(message)}</span>
+
+            <span class="ms-3">
+                ${escapeHTML(message)}
+            </span>
         </div>
     `;
 }
@@ -191,6 +196,7 @@ async function recommendMovies() {
 
     button.disabled = true;
     latestMovie = "";
+    previousResultsHTML = "";
 
     results.innerHTML = showLoading(
         "Finding similar movies..."
@@ -221,7 +227,9 @@ async function recommendMovies() {
 
         results.innerHTML = `
             <div class="row g-4">
+
                 ${recommendations.map((movie, index) => {
+
                     const score = Number(movie.similarity_score);
 
                     const percentage = Number.isFinite(score)
@@ -233,11 +241,25 @@ async function recommendMovies() {
                         Math.max(0, Number(percentage))
                     );
 
+                    const tmdbId = Number(movie.tmdbId);
+
+                    const hasDetails =
+                        Number.isInteger(tmdbId) && tmdbId > 0;
+
                     return `
                         <div class="col-6 col-md-4 col-lg-3">
-                            <div class="movie-result movie-poster-card">
+
+                            <div
+                                class="movie-result movie-poster-card"
+                                data-tmdb-id="${hasDetails ? tmdbId : ""}"
+                                role="button"
+                                tabindex="${hasDetails ? "0" : "-1"}"
+                                aria-disabled="${!hasDetails}"
+                                aria-label="View details for ${escapeHTML(movie.title)}"
+                            >
 
                                 <div class="movie-card-image">
+
                                     ${moviePosterHTML(movie)}
 
                                     <span class="movie-rank">
@@ -247,6 +269,7 @@ async function recommendMovies() {
                                     <span class="similarity-score">
                                         ${percentage}% Match
                                     </span>
+
                                 </div>
 
                                 <div class="movie-card-content">
@@ -268,12 +291,23 @@ async function recommendMovies() {
                                         </div>
                                     </div>
 
+                                    ${
+                                        hasDetails
+                                        ? `<small class="movie-details-hint">
+                                               View Movie Details →
+                                           </small>`
+                                        : ""
+                                    }
+
                                 </div>
 
                             </div>
+
                         </div>
                     `;
+
                 }).join("")}
+
             </div>
         `;
 
@@ -299,6 +333,235 @@ async function getMovieId(title) {
 
     return data.movie_id;
 }
+
+// =========================================
+// MOVIE DETAILS PAGE
+// =========================================
+
+async function openMovieDetails(tmdbId) {
+    const results = document.getElementById("results");
+
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+        return;
+    }
+
+    previousResultsHTML = results.innerHTML;
+
+    results.innerHTML = showLoading(
+        "Loading movie details..."
+    );
+
+    try {
+        const movie = await apiRequest(
+            `/api/movie-details/${tmdbId}`
+        );
+
+        const posterHTML = movie.poster
+            ? `
+                <img
+                    src="${escapeHTML(movie.poster)}"
+                    alt="${escapeHTML(movie.title)} poster"
+                    class="details-poster-image"
+                >
+            `
+            : `
+                <div class="details-poster-placeholder">
+                    🎬
+                    <span>Poster unavailable</span>
+                </div>
+            `;
+
+        const genresHTML = (movie.genres || [])
+            .map(genre => `
+                <span class="details-genre">
+                    ${escapeHTML(genre)}
+                </span>
+            `)
+            .join("");
+
+        const rating = Number(movie.rating);
+
+        const ratingText = Number.isFinite(rating)
+            ? `${rating.toFixed(1)} / 10`
+            : "Not available";
+
+        const runtime = Number(movie.runtime);
+
+        const runtimeText =
+            Number.isFinite(runtime) && runtime > 0
+                ? `${runtime} minutes`
+                : "Not available";
+
+        results.innerHTML = `
+            <section class="movie-details-page">
+
+                <button
+                    type="button"
+                    class="btn btn-primary details-back-button"
+                    id="backToMovies"
+                >
+                    ← Back to Recommendations
+                </button>
+
+                <div class="movie-details-layout">
+
+                    <div class="details-poster">
+                        ${posterHTML}
+                    </div>
+
+                    <div class="details-content">
+
+                        <span class="details-kicker">
+                            MOVIE INFORMATION
+                        </span>
+
+                        <h2>
+                            ${escapeHTML(movie.title || "Unknown Movie")}
+                        </h2>
+
+                        <div class="details-rating">
+                            ⭐ ${ratingText}
+                        </div>
+
+                        <div class="details-meta">
+
+                            <span>
+                                📅 ${escapeHTML(
+                                    movie.release_date || "Not available"
+                                )}
+                            </span>
+
+                            <span>
+                                ⏱️ ${runtimeText}
+                            </span>
+
+                            <span>
+                                🌐 ${escapeHTML(
+                                    movie.language || "N/A"
+                                ).toUpperCase()}
+                            </span>
+
+                        </div>
+
+                        <div class="details-section">
+                            <h5>Overview</h5>
+
+                            <p>
+                                ${escapeHTML(
+                                    movie.overview || "Overview not available."
+                                )}
+                            </p>
+                        </div>
+
+                        <div class="details-section">
+                            <h5>Genres</h5>
+
+                            <div class="details-genres">
+                                ${genresHTML || "Genres unavailable"}
+                            </div>
+                        </div>
+
+                        <div class="details-section">
+                            <h5>Status</h5>
+
+                            <p>
+                                ${escapeHTML(movie.status || "N/A")}
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+        `;
+
+        document.getElementById("backToMovies")
+            .addEventListener("click", restoreRecommendations);
+
+        results.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+        results.innerHTML = `
+            <div class="movie-details-error">
+
+                <h5>Unable to Load Movie Details</h5>
+
+                <p>${escapeHTML(error.message)}</p>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="backToMovies"
+                >
+                    ← Back to Recommendations
+                </button>
+
+            </div>
+        `;
+
+        document.getElementById("backToMovies")
+            .addEventListener("click", restoreRecommendations);
+    }
+}
+
+// =========================================
+// BACK TO RECOMMENDATIONS
+// =========================================
+
+function restoreRecommendations() {
+    const results = document.getElementById("results");
+
+    results.innerHTML = previousResultsHTML;
+
+    results.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+// =========================================
+// MOVIE CARD CLICK EVENTS
+// =========================================
+
+document.getElementById("results")?.addEventListener(
+    "click",
+    event => {
+        const card = event.target.closest(".movie-poster-card");
+
+        if (!card) return;
+
+        const tmdbId = Number(card.dataset.tmdbId);
+
+        if (Number.isInteger(tmdbId) && tmdbId > 0) {
+            openMovieDetails(tmdbId);
+        }
+    }
+);
+
+// Keyboard support
+document.getElementById("results")?.addEventListener(
+    "keydown",
+    event => {
+        if (event.key !== "Enter" && event.key !== " ") {
+            return;
+        }
+
+        const card = event.target.closest(".movie-poster-card");
+
+        if (!card) return;
+
+        const tmdbId = Number(card.dataset.tmdbId);
+
+        if (Number.isInteger(tmdbId) && tmdbId > 0) {
+            event.preventDefault();
+            openMovieDetails(tmdbId);
+        }
+    }
+);
 
 // =========================================
 // MOVIE ANALYTICS
@@ -334,18 +597,25 @@ async function loadAnalytics() {
             </h5>
 
             <div class="row g-3">
+
                 ${Object.entries(database).map(([key, value]) => `
                     <div class="col-md-6">
+
                         <div class="stat-card analytics-card">
+
                             <h3>${escapeHTML(value)}</h3>
+
                             <p>
                                 ${escapeHTML(
                                     key.replaceAll("_", " ")
                                 )}
                             </p>
+
                         </div>
+
                     </div>
                 `).join("")}
+
             </div>
 
             <h5 class="analytics-title mt-4">
@@ -397,17 +667,24 @@ async function loadExplanation() {
 
         output.innerHTML = `
             <div class="ai-insight-content">
+
                 <div class="ai-insight-header">
-                    <span class="ai-insight-icon">🤖</span>
+
+                    <span class="ai-insight-icon">
+                        🤖
+                    </span>
+
                     <div>
                         <h5>AI Recommendation Insights</h5>
                         <small>Powered by Gemini AI</small>
                     </div>
+
                 </div>
 
                 <div class="ai-insight-body">
                     ${renderAIExplanation(data.explanation)}
                 </div>
+
             </div>
         `;
 

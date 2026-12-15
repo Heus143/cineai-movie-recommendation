@@ -324,6 +324,67 @@ def recommend():
             "error": "Recommendations could not be generated."
         }), 500
 
+    
+# =========================================
+# MOVIE DETAILS - TMDB API
+# =========================================
+
+@app.route("/api/movie-details/<int:tmdb_id>", methods=["GET"])
+def movie_details(tmdb_id):
+
+    if not TMDB_API_KEY:
+        return jsonify({
+            "success": False,
+            "error": "TMDB API key is not configured."
+        }), 500
+
+    try:
+        response = requests.get(
+            f"{TMDB_BASE_URL}/movie/{tmdb_id}",
+            params={
+                "api_key": TMDB_API_KEY
+            },
+            timeout=10
+        )
+
+        if response.status_code == 404:
+            return jsonify({
+                "success": False,
+                "error": "Movie details not found."
+            }), 404
+
+        response.raise_for_status()
+
+        movie = response.json()
+
+        poster_path = movie.get("poster_path")
+
+        return jsonify({
+            "success": True,
+            "title": movie.get("title"),
+            "overview": movie.get("overview"),
+            "poster": (
+                f"{TMDB_IMAGE_BASE_URL}{poster_path}"
+                if poster_path else None
+            ),
+            "release_date": movie.get("release_date"),
+            "rating": movie.get("vote_average"),
+            "runtime": movie.get("runtime"),
+            "genres": [
+                genre.get("name")
+                for genre in movie.get("genres", [])
+            ],
+            "language": movie.get("original_language"),
+            "status": movie.get("status")
+        })
+
+    except requests.RequestException:
+        app.logger.exception("TMDB movie details request failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to fetch movie details. Please try again."
+        }), 503
 
 # =========================================
 # DATA ANALYTICS
