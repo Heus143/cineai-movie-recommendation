@@ -1,16 +1,10 @@
-
 Flask
 gunicorn
 pandas
 numpy
 scikit-learn
 duckdb
-matplotlib
-seaborn
 scipy
-statsmodels
-plotly
-optuna
 google-genai
 python-dotenv
 requests
