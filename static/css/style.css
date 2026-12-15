@@ -1707,13 +1707,31 @@ footer small {
 }
 
 .status-dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    flex-shrink: 0;
 
     background: #38d9a9;
     border-radius: 50%;
 
-    box-shadow: 0 0 10px rgba(56, 217, 169, 0.7);
+    box-shadow: 0 0 8px rgba(56, 217, 169, 0.8);
+
+    animation: greenPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes greenPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 5px rgba(56, 217, 169, 0.7);
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.35;
+        box-shadow: 0 0 14px rgba(56, 217, 169, 1);
+        transform: scale(1.35);
+    }
 }
 
 .nav-tagline {
