@@ -23,17 +23,26 @@
 
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-dark">
+
+<!-- PROFESSIONAL NAVBAR -->
+<nav class="navbar navbar-dark cine-navbar">
     <div class="container">
 
-        <a class="navbar-brand" href="/">
-            🎬 Cine<span>AI</span>
+        <a class="navbar-brand cine-brand" href="/">
+            <span class="brand-icon">🎬</span>
+            <span class="brand-name">Cine<span>AI</span></span>
         </a>
 
-        <span class="text-light small">
-            Intelligent Movie Discovery
-        </span>
+        <div class="navbar-right">
+            <span class="nav-status">
+                <span class="status-dot"></span>
+                AI POWERED DISCOVERY
+            </span>
+
+            <span class="nav-tagline">
+                Intelligent Movie Recommendation Platform
+            </span>
+        </div>
 
     </div>
 </nav>
@@ -376,28 +385,61 @@
 </main>
 
 
-<!-- FOOTER -->
-<footer>
+
+<!-- PROFESSIONAL FOOTER -->
+<footer class="cine-footer">
 
     <div class="container">
 
-        <p class="mb-2">
-            🎬 <strong>CineAI</strong> —
-            AI Movie Recommendation Platform
-        </p>
+        <div class="footer-main">
 
-        <p class="mb-0">
-            Built with Python · Flask · Pandas ·
-            Scikit-learn · DuckDB · Gemini AI
-        </p>
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <span>🎬</span>
+                    Cine<span>AI</span>
+                </a>
 
-        <small>
-            Powered by Machine Learning and Content-Based Filtering
-        </small>
+                <p>
+                    Discover movies you'll love with intelligent,
+                    personalized recommendations powered by
+                    Machine Learning and Generative AI.
+                </p>
+            </div>
+
+            <div class="footer-info">
+
+                <h6>TECHNOLOGY STACK</h6>
+
+                <div class="footer-tech">
+                    <span>Python</span>
+                    <span>Flask</span>
+                    <span>Pandas</span>
+                    <span>Scikit-learn</span>
+                    <span>DuckDB</span>
+                    <span>Gemini AI</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                © 2026 <strong>CineAI</strong>.
+                AI Movie Recommendation Platform.
+            </p>
+
+            <span>
+                Built with Machine Learning & Content-Based Filtering
+            </span>
+
+        </div>
 
     </div>
 
 </footer>
+
 
 
 <!-- MOVIE DATA AND SEARCH LOGIC -->
