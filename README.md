@@ -1,9 +1,9 @@
 
 # 🎬 CineAI – AI-Powered Movie Recommendation System
 
-CineAI is an AI-powered movie recommendation platform that suggests similar movies based on genres and user-generated tags using Machine Learning and Natural Language Processing.
+CineAI is an AI-powered movie recommendation platform that recommends similar movies based on genres and user-generated tags using Machine Learning and Natural Language Processing.
 
-The application combines TF-IDF Vectorization, Cosine Similarity, DuckDB Analytics, Optuna Optimization, and Google Gemini AI to deliver intelligent movie recommendations and explanations.
+The platform combines **TF-IDF Vectorization, Cosine Similarity, DuckDB Analytics, Optuna Optimization, and Google Gemini AI** to deliver personalized movie recommendations, data insights, and AI-generated explanations.
 
 ## 🚀 Features
 
@@ -16,10 +16,11 @@ The application combines TF-IDF Vectorization, Cosine Similarity, DuckDB Analyti
 - DuckDB SQL Analytics
 - Optuna Hyperparameter Optimization
 - Recommendation Model Evaluation using Hit Rate@K
-- AI-Generated Explanations using Gemini API
+- AI-Generated Explanations using Google Gemini API
 - Interactive Flask Web Application
 - Responsive Dark-Themed User Interface
-- Render Cloud Deployment Support
+- Movie Poster Integration using TMDB
+- Cloud Deployment using Vercel
 
 ## 🛠️ Technology Stack
 
@@ -30,20 +31,21 @@ The application combines TF-IDF Vectorization, Cosine Similarity, DuckDB Analyti
 | Frontend | HTML, CSS, JavaScript, Bootstrap |
 | Data Processing | Pandas, NumPy |
 | Machine Learning | Scikit-learn |
-| NLP | TF-IDF |
+| Natural Language Processing | TF-IDF |
 | Similarity Algorithm | Cosine Similarity |
-| Database / SQL | DuckDB |
-| Visualization | Matplotlib, Seaborn, Plotly |
+| Database & SQL Analytics | DuckDB |
+| Data Visualization | Matplotlib, Seaborn, Plotly |
 | Statistical Analysis | SciPy, Statsmodels |
 | Hyperparameter Optimization | Optuna |
 | Generative AI | Google Gemini API |
-| Deployment | Render |
-| Server | Gunicorn |
+| Movie Poster API | TMDB API |
+| Deployment | Vercel |
+| Production Server | Vercel Python Runtime |
 
 ## 📂 Project Structure
 
 ```text
-ai-movie-recommendation/
+cineai-movie-recommendation/
 │
 ├── data/
 │   ├── raw/
@@ -77,7 +79,8 @@ ai-movie-recommendation/
 │
 ├── app.py
 ├── requirements.txt
-├── render.yaml
+├── requirements-analytics.txt
+├── vercel.json
 ├── .env
 ├── .gitignore
 └── README.md
@@ -85,147 +88,191 @@ ai-movie-recommendation/
 
 ## 📊 Dataset
 
-This project uses the MovieLens Latest Small dataset.
+This project uses the **MovieLens Latest Small Dataset**.
 
-Dataset source:
-
+Dataset source:  
 https://grouplens.org/datasets/movielens/latest/
 
-Download the ZIP file and extract the following CSV files into `data/raw/`:
+Download and extract the following CSV files into the `data/raw/` directory:
 
-- movies.csv
-- ratings.csv
-- tags.csv
-- links.csv
+- `movies.csv`
+- `ratings.csv`
+- `tags.csv`
+- `links.csv`
 
 ## ⚙️ Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd ai-movie-recommendation
+git clone https://github.com/Heus143/cineai-movie-recommendation.git
+
+cd cineai-movie-recommendation
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### 3. Activate the environment
+### 3. Activate the Virtual Environment
 
-Windows:
+**Windows:**
 
 ```bash
 venv\Scripts\activate
 ```
 
-Mac/Linux:
+**Mac/Linux:**
 
 ```bash
 source venv/bin/activate
 ```
 
-### 4. Install dependencies
+### 4. Install Dependencies
+
+Install the application dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Configure environment variables
+Install additional analytics and optimization libraries when required:
 
-Create a `.env` file in the project root:
+```bash
+pip install -r requirements-analytics.txt
+```
+
+### 5. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-2.5-flash
+TMDB_API_KEY=your_tmdb_api_key
 ENABLE_OPTUNA=false
 ```
 
-Gemini API key is optional. Without it, the application provides a fallback explanation.
+**Environment Variables:**
 
-Never upload `.env` to GitHub.
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini model name |
+| `TMDB_API_KEY` | TMDB API key for movie posters |
+| `ENABLE_OPTUNA` | Enable or disable Optuna optimization |
 
-### 6. Run the application
+**Note:** Gemini API integration is optional. The application provides a fallback explanation when the API key is unavailable. TMDB integration requires a valid API key for poster retrieval.
+
+Never commit your `.env` file or expose API keys publicly.
+
+### 6. Run the Application
 
 ```bash
 python app.py
 ```
 
-Open your browser:
+Open the application in your browser:
 
 http://127.0.0.1:5000
 
 ## 🧠 Recommendation Methodology
 
-CineAI uses a content-based filtering approach.
+CineAI implements a **Content-Based Filtering** approach using movie genres and user-generated tags.
 
 ### Step 1: Data Preparation
 
-Movie genres and user-generated tags are cleaned and combined into a single text feature.
+Movie genres and user-generated tags are cleaned and combined to create text-based movie features.
 
 ### Step 2: TF-IDF Vectorization
 
-TF-IDF converts movie descriptions into numerical feature vectors.
+TF-IDF (Term Frequency–Inverse Document Frequency) converts movie features into numerical vectors.
 
 ### Step 3: Cosine Similarity
 
-Cosine Similarity measures the similarity between movie feature vectors.
+Cosine Similarity calculates the similarity between movie feature vectors.
 
 ### Step 4: Recommendation Generation
 
-The system identifies the most similar movies and returns the Top-K recommendations.
+The system identifies movies with the highest similarity scores and generates Top-K recommendations.
 
-## 📈 Analytics
+## 📈 Data Analytics
 
-DuckDB is used to generate:
+DuckDB is used to perform SQL-based analytical operations.
 
+Key metrics include:
+
+- Total number of movies
 - Total number of ratings
 - Total number of users
-- Total number of movies rated
 - Average movie rating
+- Movie genre distribution
+- Rating statistics
 
-Additional analysis includes genre distribution and rating statistics.
+Additional exploratory and statistical analysis is supported through Pandas, NumPy, Matplotlib, Seaborn, Plotly, SciPy, and Statsmodels.
+
+## ⚡ Hyperparameter Optimization
+
+Optuna is included as an optional optimization component to experiment with recommendation model parameters.
+
+Optimization can be enabled through:
+
+```env
+ENABLE_OPTUNA=true
+```
+
+Keep it disabled when optimization is not required.
 
 ## 🤖 Generative AI Integration
 
-Google Gemini API generates short explanations for movie recommendations.
+Google Gemini API is integrated to generate explanations for movie recommendations.
 
-The explanation focuses on genre and tag similarities using the information supplied by the recommendation engine.
+The AI explanation uses recommendation information supplied by the recommendation engine to describe relevant genre and tag similarities.
 
 ## 🧪 Model Evaluation
 
-The project includes a Hit Rate@K evaluation function.
+The project includes a **Hit Rate@K** evaluation function.
 
-It checks whether a user's selected test movie appears in the Top-K recommendations generated from a previous movie.
+It checks whether a user's selected test movie appears among the Top-K recommendations generated from a previous movie.
 
-Note: The current evaluation implementation is a simplified experiment and does not yet use a separate chronological training and test split. Its score should not be interpreted as unbiased unseen-data performance.
+**Evaluation limitation:** The current implementation is a simplified experiment and does not use a separate chronological training and test split. Therefore, its score should not be interpreted as unbiased unseen-data performance.
 
-## ☁️ Deployment on Render
+## ☁️ Deployment on Vercel
+
+CineAI is deployed using Vercel with its Python runtime.
+
+Deployment steps:
 
 1. Push the project to GitHub.
-2. Open https://render.com/
-3. Select New → Blueprint.
-4. Connect your GitHub repository.
-5. Render reads the `render.yaml` configuration.
-6. Add your `GEMINI_API_KEY` as an environment variable.
-7. Deploy the application.
+2. Open https://vercel.com/
+3. Import the GitHub repository.
+4. Configure the project for the Python Flask application using `vercel.json`.
+5. Add the required environment variables in Vercel Project Settings.
+6. Deploy the application.
 
-The application uses Gunicorn as its production WSGI server.
+Required production environment variables:
 
-## 🔐 Environment Variables
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
+- `TMDB_API_KEY`
+- `ENABLE_OPTUNA`
 
-| Variable | Description |
-|---|---|
-| GEMINI_API_KEY | Google Gemini API key |
-| GEMINI_MODEL | Gemini model name |
-| ENABLE_OPTUNA | Enable or disable Optuna optimization |
+The application uses Vercel's Python runtime for deployment.
+
+## 🔐 Security
+
+- API keys are stored in environment variables.
+- Sensitive configuration files are excluded using `.gitignore`.
+- The `.env` file must never be pushed to GitHub.
+- Production secrets should be configured through Vercel Environment Variables.
 
 ## 👨‍💻 Author
 
 Developed as an AI and Data Analytics portfolio project.
 
-## 📄 License
+**Project:** CineAI – AI-Powered Movie Recommendation System
 
-This project is intended for educational and portfolio purposes.
+**GitHub:** https://github.com/Heus143/cineai-movie-recommendation
+
